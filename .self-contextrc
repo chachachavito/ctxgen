@@ -1,0 +1,9 @@
+{
+  "include": [
+    "src/**/*.js",
+    "bin/*.js"
+  ],
+  "ignore": [
+    "tests/**"
+  ]
+}

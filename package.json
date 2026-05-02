@@ -1,0 +1,28 @@
+{
+  "name": "ctxgen",
+  "version": "0.0.1",
+  "description": "CLI to aggregate project context for AI",
+  "type": "module",
+  "bin": {
+    "ctxgen": "bin/ctxgen.js"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "clipboardy": "^4.0.0",
+    "commander": "^12.0.0",
+    "cosmiconfig": "^9.0.0",
+    "fast-glob": "^3.3.2"
+  },
+  "devDependencies": {
+    "vitest": "^1.5.0",
+    "@vitest/coverage-v8": "^1.5.0"
+  }
+}

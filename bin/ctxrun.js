@@ -13,7 +13,7 @@ import { getProjectInsights } from '../src/insights.js';
 const program = new Command();
 
 program
-  .name('ctxr')
+  .name('ctxrun')
   .description('Aggregate project context into a single Markdown file or clipboard')
   .version('0.0.1')
   .option('-o, --output <file>', 'Output file', 'CONTEXT.md')
@@ -67,7 +67,7 @@ program
   .option('-L, --depth <n>', 'Tree depth per project', '2')
   .option('-s, --summary', 'Snapshot enxuto sem source files')
   .option('--lang <lang>', 'Prompt language (pt or en)', 'en')
-  .option('--exclude-self', 'Skip ctxr project')
+  .option('--exclude-self', 'Skip ctxrun project')
   .action(async (options) => {
     try {
       const { runMulti } = await import('../src/multi.js');

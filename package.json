@@ -1,10 +1,14 @@
 {
-  "name": "ctxr",
+  "name": "ctxrun",
   "version": "0.0.1",
   "description": "CLI to aggregate project context for AI",
   "type": "module",
   "bin": {
-    "ctxr": "bin/ctxr.js"
+    "ctxrun": "bin/ctxrun.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chachachavito/ctxrun.git"
   },
   "scripts": {
     "test": "vitest run",

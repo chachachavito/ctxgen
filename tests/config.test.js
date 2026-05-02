@@ -21,6 +21,7 @@ describe('config', () => {
     
     const config = await loadConfig();
     expect(config.include).toContain('package.json');
+    expect(config.include).toContain('.ctxrunrc');
     expect(config.ignore).toContain('node_modules/**');
     expect(config.meta).toBeUndefined();
   });

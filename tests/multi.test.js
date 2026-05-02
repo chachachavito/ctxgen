@@ -50,7 +50,7 @@ describe('multi', () => {
 
     vi.mocked(fsPromises.readFile).mockImplementation(async (path) => {
       if (path.includes('package.json')) return JSON.stringify({ name: 'proj1', version: '1.0.0' });
-      if (path.includes('.self-contextrc')) return JSON.stringify({ meta: { status: 'active' } });
+      if (path.includes('.ctxrrc')) return JSON.stringify({ meta: { status: 'active' } });
       if (path.includes('README.md')) return 'readme content';
       throw new Error('Not found');
     });

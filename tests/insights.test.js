@@ -84,7 +84,7 @@ describe('insights', () => {
 
   it('should reach 10/10 with a healthy project', async () => {
     vi.mocked(fsPromises.readFile).mockImplementation(async (path) => {
-      if (path.includes('.self-contextrc')) return JSON.stringify({ meta: { status: 'active' } }); // +1 point
+      if (path.includes('.ctxrrc')) return JSON.stringify({ meta: { status: 'active' } }); // +1 point
       if (path.includes('README.md')) return 'long readme '.repeat(50); // +1 point
       throw new Error('File not found');
     });

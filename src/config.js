@@ -4,7 +4,7 @@ const DEFAULT_CONFIG = {
   include: [
     '*.md',
     'package.json',
-    '.self-contextrc',
+    '.ctxrrc',
     'src/types/**/*.ts',
     'docs/adr/**/*.md',
     'src/**/hooks/**/*.ts',
@@ -19,7 +19,7 @@ const DEFAULT_CONFIG = {
 };
 
 export async function loadConfig() {
-  const explorer = cosmiconfig('self-context');
+  const explorer = cosmiconfig('ctxr');
   const result = await explorer.search();
   
   if (!result) {

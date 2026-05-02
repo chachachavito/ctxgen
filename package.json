@@ -1,10 +1,10 @@
 {
-  "name": "ctxgen",
+  "name": "ctxr",
   "version": "0.0.1",
   "description": "CLI to aggregate project context for AI",
   "type": "module",
   "bin": {
-    "ctxgen": "bin/ctxgen.js"
+    "ctxr": "bin/ctxr.js"
   },
   "scripts": {
     "test": "vitest run",

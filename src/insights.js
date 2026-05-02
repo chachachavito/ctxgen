@@ -18,7 +18,7 @@ export async function getProjectInsights(projPath) {
   let hasReadme = false;
   
   try {
-    const rcContent = await readFile(join(projPath, '.self-contextrc'), 'utf8');
+    const rcContent = await readFile(join(projPath, '.ctxrrc'), 'utf8');
     const rcJson = JSON.parse(rcContent);
     if (rcJson.meta && typeof rcJson.meta === 'object') hasMeta = true;
   } catch(e) {}

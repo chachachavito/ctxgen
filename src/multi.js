@@ -22,7 +22,11 @@ async function getProjectStack(projectPath) {
   try {
     for (const [tech, indicators] of Object.entries(STACK_MAP)) {
       const patterns = indicators.flatMap(i => i.includes('*') ? [i, `*/${i}`] : [i, `*/${i}`]);
-      const found = await fg(patterns, { cwd: projectPath, deep: 2 });
+      const found = await fg(patterns, { 
+        cwd: projectPath, 
+        deep: 4,
+        ignore: ['**/node_modules/**', '**/dist/**', '**/vendor/**']
+      });
       if (found.length > 0) {
         stack.push(tech);
       }
@@ -67,7 +71,11 @@ export async function runMulti(options) {
       
       const projPath = join(rootDir, entry.name);
       
-      const codeFiles = await fg('**/*.{js,ts,py,rs,go,rb}', { cwd: projPath, deep: 2 });
+      const codeFiles = await fg('**/*.{js,ts,py,rs,go,rb,cpp,c,h,java,go,rs,swift,kt}', { 
+        cwd: projPath, 
+        deep: 5,
+        ignore: ['**/node_modules/**', '**/dist/**', '**/vendor/**', '**/build/**']
+      });
       const hasCode = codeFiles.length > 0;
       
       let hasReadme = false;

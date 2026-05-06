@@ -2,19 +2,30 @@ import { cosmiconfig } from 'cosmiconfig';
 
 const DEFAULT_CONFIG = {
   include: [
-    '*.md',
-    'package.json',
-    '.ctxrunrc',
-    'src/types/**/*.ts',
-    'docs/adr/**/*.md',
-    'src/**/hooks/**/*.ts',
-    'src/**/components/**/*.tsx'
+    '**/*.{ts,tsx,js,jsx,json,md}'
   ],
   ignore: [
-    'node_modules/**',
-    '.git/**',
-    'dist/**',
-    'CONTEXT.md'
+    '**/node_modules/**',
+    '**/.git/**',
+    '**/dist/**',
+    '**/build/**',
+    '**/.next/**',
+    '**/coverage/**',
+    '**/*.log',
+    '**/*.lock',
+    '**/package-lock.json',
+    '**/yarn.lock',
+    '**/pnpm-lock.yaml',
+    '**/.cursor/**',
+    '**/_NOTES/**',
+    '**/audit-history.json',
+    '**/docs/**',
+    '**/*.tsbuildinfo',
+    '**/tsconfig.*.json',
+    '**/data/**/*.json',
+    '**/templates/**',
+    'CONTEXT.md',
+    'MULTI_CONTEXT.md'
   ]
 };
 
@@ -27,7 +38,7 @@ export async function loadConfig() {
   }
 
   return {
-    include: [...new Set([...DEFAULT_CONFIG.include, ...(result.config.include || [])])],
+    include: result.config.include || DEFAULT_CONFIG.include,
     ignore: [...new Set([...DEFAULT_CONFIG.ignore, ...(result.config.ignore || [])])],
     ...(result.config.meta ? { meta: result.config.meta } : {})
   };

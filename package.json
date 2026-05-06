@@ -15,7 +15,21 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest"
   },
-  "keywords": [],
+  "keywords": [
+    "ai",
+    "context",
+    "llm",
+    "codebase",
+    "architecture",
+    "cli",
+    "claude",
+    "chatgpt",
+    "codex",
+    "cursor",
+    "developer-tools",
+    "static-analysis",
+    "health-score"
+  ],
   "author": "",
   "license": "ISC",
   "dependencies": {

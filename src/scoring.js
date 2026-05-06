@@ -28,6 +28,11 @@ export function computeScore(diagnostics, signals) {
     }
   }
 
+  // Grace score for small projects that lack tests
+  if (signals.totalFiles < 20 && !signals.hasTests) {
+    score += POSITIVE_WEIGHTS['Testing'] * 0.5;
+  }
+
   score -= applyPenalties(diagnostics, signals);
 
   const modDiagnostic = diagnostics.find(d => d.name === 'Modularity');

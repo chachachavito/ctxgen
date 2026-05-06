@@ -9,7 +9,7 @@ export async function extractSignals(files, root) {
     hugeFiles: 0,
     imports: [],
     keywords: new Set(),
-    typeUsage: { interfaces: 0, types: 0, zod: 0, jsdoc: 0 },
+    typeUsage: { interfaces: 0, types: 0, zod: 0, jsdoc: 0, phpTypeHints: 0, phpDocblocks: 0, phpInterfaces: 0 },
     hasTests: false,
     extCount: {},
     confidence: 1.0,
@@ -127,8 +127,13 @@ export async function extractSignals(files, root) {
       // Type usage
       if (content.includes('interface ')) signals.typeUsage.interfaces++;
       if (content.includes('type ')) signals.typeUsage.types++;
-      if (content.includes('@param') || content.includes('@returns') || content.includes('@typedef')) signals.typeUsage.jsdoc++;
+      if (content.includes('@param') || content.includes('@returns') || content.includes('@typedef') || content.includes('@var') || content.includes('@throws')) signals.typeUsage.jsdoc++;
       if (content.includes('zod') || content.includes('.parse(')) signals.typeUsage.zod++;
+      
+      // PHP specific type patterns
+      if (/(public|private|protected)\s+(int|string|bool|array|float|\?\w+)\s+\$/g.test(content)) signals.typeUsage.phpTypeHints++;
+      if (/@(param|return|throws|var)\s+[\w\|]+/g.test(content)) signals.typeUsage.phpDocblocks++;
+      if (/^interface\s+\w+/gm.test(content)) signals.typeUsage.phpInterfaces++;
 
       // Tests
       if (f.includes('.test.') || f.includes('.spec.')) signals.hasTests = true;
@@ -149,11 +154,14 @@ export async function extractSignals(files, root) {
   const totalTyped = tsFiles + tsxFiles;
   const totalJs = jsFiles + jsxFiles;
 
-  if (totalTyped > 0 && totalTyped >= totalJs) {
+  const hasSignificantPHP = signals.extCount['php'] > 0 && (signals.typeUsage.phpTypeHints > 0 || signals.typeUsage.phpDocblocks > 0 || signals.typeUsage.phpInterfaces > 0);
+
+  if (totalTyped > totalJs || hasSignificantPHP) {
     signals.typeStyle = 'typescript';
+    if (hasSignificantPHP) signals.typeStyle = 'php-typed';
   } else if (signals.typeUsage.zod > 0) {
     signals.typeStyle = 'runtime-validation';
-  } else if (signals.typeUsage.interfaces > 2 || signals.typeUsage.types > 2 || signals.typeUsage.jsdoc > 2) {
+  } else if (signals.typeUsage.interfaces > 2 || signals.typeUsage.types > 2 || signals.typeUsage.jsdoc > 2 || signals.typeUsage.phpDocblocks > 2) {
     signals.typeStyle = 'jsdoc';
   } else {
     signals.typeStyle = 'none';

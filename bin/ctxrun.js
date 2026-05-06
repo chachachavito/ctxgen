@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 import { Command } from 'commander';
-import { writeFile } from 'fs/promises';
+import { writeFile, readFile } from 'fs/promises';
+import { join } from 'path';
 import clipboard from 'clipboardy';
 import chalk from 'chalk';
 import { loadConfig } from '../src/config.js';
@@ -13,6 +14,8 @@ import { runDiagnostics } from '../src/diagnostics.js';
 import { interpretSystem, buildSystemSection, buildSystemTypeSection } from '../src/interpreter.js';
 import { detectIPO, buildIPOSection } from '../src/ipo.js';
 import { computeScore } from '../src/scoring.js';
+import { detectLanguages, buildTechSection } from '../src/language.js';
+import { detectFrameworks } from '../src/framework.js';
 
 const program = new Command();
 
@@ -65,7 +68,7 @@ program
       }
       
       const analysisFiles = files;
-      const isOutputNoise = (f) => /(\.tsbuildinfo|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|docs\/api\/|audit-history\.json|\.cursor\/|_NOTES\/|scripts\/|data\/.*\.json$|juma-previewer\/app\/api\/|clients\/.*\/campaigns\/.*\/(ads|config|plan|copy|flow)\.|storybook-static\/|\.next\/|\/build\/|\/dist\/|webpack)/.test(f);
+      const isOutputNoise = (f) => /(\.tsbuildinfo|package-lock\.json|yarn\.lock|pnpm-lock\.yaml|docs\/api\/|audit-history\.json|\.cursor\/|_NOTES\/|scripts\/|data\/.*\.json$|juma-previewer\/app\/api\/|clients\/.*\/campaigns\/.*\/(ads|config|plan|copy|flow)\.|storybook-static\/|\.next\/|\/build\/|\/dist\/|webpack|vendor\/|node_modules\/|bower_components\/)/.test(f);
       const outputFiles = analysisFiles.filter(f => !isOutputNoise(f));
       
       console.log(chalk.blue(`📦 FILES ANALYZED: ${analysisFiles.length}`));
@@ -78,6 +81,21 @@ program
       let insightsData = '';
       try {
         const root = process.cwd();
+        
+        const fileContents = [];
+        for (const file of analysisFiles) {
+          try {
+            const content = await readFile(join(root, file), 'utf8');
+            fileContents.push(content);
+          } catch(e) {
+            fileContents.push('');
+          }
+        }
+        
+        const languages = detectLanguages(analysisFiles, fileContents);
+        const frameworks = detectFrameworks(analysisFiles, fileContents);
+        const techSection = buildTechSection(languages, frameworks);
+
         const signals = await extractSignals(analysisFiles, root);
         const diagnostics = runDiagnostics(signals);
         const interpretation = interpretSystem(diagnostics, signals, analysisFiles);
@@ -89,6 +107,7 @@ program
         let healthLabel = '🔴 At Risk';
         if (score >= 8.5) healthLabel = '🟢 Healthy';
         else if (score >= 5) healthLabel = '🟡 Needs Attention';
+        else if (score >= 4) healthLabel = '🔵 Early Stage';
 
         console.log(chalk.cyan(`📊 Health Score: ${score}/10 (${healthLabel})`));
         console.log(chalk.magenta(`🔎 Confidence: ${interpretation.confidence}`));
@@ -108,6 +127,11 @@ program
         insightsData = `> This file is an auto-generated high-level context for understanding the system architecture and behavior.\n\n`;
         insightsData += `> This document separates observations into facts, inferences, and hypotheses.\n`;
         insightsData += `> Facts are directly supported by code, inferences are strong deductions, and hypotheses are possible interpretations.\n\n`;
+        
+        if (techSection) {
+          insightsData += `${techSection}\n\n`;
+        }
+        
         insightsData += `## Project Health: ${score}/10\n\n`;
         insightsData += `> ${interpretation.summary}\n\n`;
         

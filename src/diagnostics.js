@@ -49,8 +49,13 @@ export function analyzeModularity(signals) {
   let architectureLabel = '';
 
   if (arch.isFlat) {
-    architectureLevel = 0;
-    architectureLabel = 'Flat structure';
+    if (signals.hasBin && signals.hasSrc) {
+      architectureLevel = 1;
+      architectureLabel = 'CLI Tool Structure';
+    } else {
+      architectureLevel = 0;
+      architectureLabel = 'Flat structure';
+    }
   } else if (arch.realDomainCount < 2) {
     architectureLevel = 1;
     architectureLabel = 'Technical grouping';
@@ -69,7 +74,13 @@ export function analyzeModularity(signals) {
   if (architectureLevel === 0) {
     message = 'Flat structure — no meaningful separation detected';
   } else if (architectureLevel === 1) {
-    message = 'Only technical grouping — missing domain boundaries';
+    if (architectureLabel === 'CLI Tool Structure') {
+      level = 'medium';
+      impact = 'positive';
+      message = 'Standard CLI tool structure detected (bin/ + src/)';
+    } else {
+      message = 'Only technical grouping — missing domain boundaries';
+    }
   } else if (architectureLevel === 2) {
     level = 'medium';
     impact = 'positive';
@@ -102,7 +113,7 @@ export function analyzeTypeSafety(signals) {
   let impact = 'negative';
   let message = 'Low type definition usage.';
 
-  if (signals.typeStyle === 'typescript' || signals.typeStyle === 'runtime-validation') {
+  if (signals.typeStyle === 'typescript' || signals.typeStyle === 'runtime-validation' || signals.typeStyle === 'php-typed') {
     level = 'high';
     impact = 'positive';
     message = 'Strong type safety and validation patterns detected.';

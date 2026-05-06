@@ -1,7 +1,7 @@
 {
   "name": "ctxrun",
   "version": "0.1.0",
-  "description": "CLI to aggregate project context for AI",
+  "description": "Analyzes your codebase and generates a smart, LLM-optimized CONTEXT.md with architecture diagnostics and health scoring.",
   "type": "module",
   "bin": {
     "ctxrun": "bin/ctxrun.js"
@@ -30,8 +30,21 @@
     "static-analysis",
     "health-score"
   ],
-  "author": "",
+  "author": "chachachavito",
   "license": "ISC",
+  "homepage": "https://github.com/chachachavito/ctxrun#readme",
+  "bugs": {
+    "url": "https://github.com/chachachavito/ctxrun/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
   "dependencies": {
     "chalk": "^5.3.0",
     "clipboardy": "^4.0.0",

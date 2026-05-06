@@ -6,6 +6,8 @@ const DEFAULT_CONFIG = {
   ],
   ignore: [
     '**/node_modules/**',
+    '**/vendor/**',
+    '**/bower_components/**',
     '**/.git/**',
     '**/dist/**',
     '**/build/**',

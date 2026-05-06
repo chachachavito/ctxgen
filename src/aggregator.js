@@ -14,8 +14,11 @@ const LANG_MAP = {
   '.html': 'html'
 };
 
-const HARD_CAP_LINES = 200;
-const HARD_CAP_JSON_LINES = 50;
+const DENSITY = {
+  compact: { cap_lines: 100, min_group_size: 3, json_cap: 30 },
+  normal: { cap_lines: 300, min_group_size: 5, json_cap: 50 },
+  verbose: { cap_lines: 500, min_group_size: 8, json_cap: 80 }
+};
 
 export function generateTree(files) {
   let tree = '## Project Structure\n\n```\n.\n';
@@ -156,7 +159,7 @@ const PATTERNS = [
   }
 ];
 
-export function detectPatternGroups(files) {
+export function detectPatternGroups(files, options = { min_group_size: 5 }) {
   if (files.length < 20) {
     return { groups: [], ungrouped: files };
   }
@@ -216,7 +219,7 @@ export function detectPatternGroups(files) {
   const groups = [];
   for (const [pattern, group] of groupsMap.entries()) {
     if (group.isDynamic) {
-      if (group.files.length >= 5) {
+      if (group.files.length >= options.min_group_size) {
         groups.push(group);
       } else {
         ungrouped.push(...group.files);
@@ -247,13 +250,13 @@ async function processFileContent(file, options) {
   let originalLines = lineCount;
   let wasHardCapped = false;
   
-  if (ext === '.json' && lineCount > HARD_CAP_JSON_LINES) {
-    data = lines.slice(0, HARD_CAP_JSON_LINES).join('\n') + `\n// ... truncated JSON (${lineCount} total lines)`;
+  if (ext === '.json' && lineCount > options.json_cap) {
+    data = lines.slice(0, options.json_cap).join('\n') + `\n// ... truncated JSON (${lineCount} total lines)`;
     lines = data.split('\n');
     originalLines = lineCount;
     wasHardCapped = true;
-  } else if (lineCount > HARD_CAP_LINES) {
-    data = lines.slice(0, HARD_CAP_LINES).join('\n') + `\n// ... HARD CAP exceeded (${lineCount} total lines)`;
+  } else if (lineCount > options.cap_lines) {
+    data = lines.slice(0, options.cap_lines).join('\n') + `\n// ... HARD CAP exceeded (${lineCount} total lines)`;
     lines = data.split('\n');
     originalLines = lineCount;
     wasHardCapped = true;
@@ -294,8 +297,13 @@ async function processFileContent(file, options) {
 }
 
 export async function aggregateFiles(files, options = {}) {
+  const density = files.length > 400 ? 'compact' : files.length > 100 ? 'normal' : 'verbose';
+  const densityOpts = DENSITY[density];
+  
+  options = { ...options, ...densityOpts };
+
   let content = generateTree(files);
-  const { groups, ungrouped } = detectPatternGroups(files);
+  const { groups, ungrouped } = detectPatternGroups(files, options);
   
   let groupCount = groups.length;
   let groupedFilesCount = 0;
@@ -325,7 +333,7 @@ export async function aggregateFiles(files, options = {}) {
     try {
       const { data, originalLines, wasTruncated, wasHardCapped, label, maxLines, ext } = await processFileContent(file, options);
       const lang = LANG_MAP[ext] || '';
-      content += `## File: ${file}\n\`${label}\` · ${originalLines} lines${wasTruncated || wasHardCapped ? ` (capped at ${maxLines || HARD_CAP_LINES || 'extracted'})` : ''}\n\n`;
+      content += `## File: ${file}\n\`${label}\` · ${originalLines} lines${wasTruncated || wasHardCapped ? ` (capped at ${maxLines || options.cap_lines || 'extracted'})` : ''}\n\n`;
       content += `\`\`\`${lang}\n${data}\n\`\`\`\n\n`;
       content += `---\n\n`;
     } catch (error) {
